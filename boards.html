@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>南汐站 · 导演分镜台</title>
+<link rel="icon" href="icon.png"><meta name="theme-color" content="#092f43">
+<style>
+@font-face{font-family:kai;src:url(assets/kai.woff2)}
+body{background:#edf1ee;color:#0e3444;margin:0;font:17px/1.65 kai,serif}header{padding:2rem 5vw;background:#0a3546;color:#fffbed}
+h1,h2,p{margin:.3em 0}h1{font-weight:400;letter-spacing:.13em}nav{position:sticky;top:0;z-index:3;padding:.7em 5vw;background:#0a3546;display:flex;flex-wrap:wrap;align-items:center;gap:.45em}
+button,a{color:#fffbed;background:none;text-decoration:none;border:1px solid #83b2b2;padding:.2em .75em;cursor:pointer;font:inherit}button.on,button:hover,a:hover{background:#ffda95;color:#0a3546}a{margin-left:auto}
+main{max-width:1260px;margin:2em auto;padding:0 4vw}
+article{background:white;display:grid;grid-template-columns:minmax(300px,43%) 1fr;gap:1.4em;margin:1.1em 0;padding:1em;break-inside:avoid}
+figure{margin:0}figcaption{font-size:.9em;color:#447479}
+.screen{aspect-ratio:16/9;position:relative;overflow:hidden;background:#061d30;color:#fffbed}
+.screen img{width:100%;height:100%;object-fit:cover;position:absolute}
+.screen svg{width:100%;position:absolute;inset:0}
+.screen span{position:absolute;left:3%;bottom:6%;background:#061d30d6;font-size:.85em;padding:.15em .55em}
+small{letter-spacing:.08em;color:#417c7d}b{color:#156671}
+blockquote{border-left:2px solid #dbad60;margin:1em 0 0;padding-left:1em}
+summary{cursor:pointer;color:#156671}details p{font-size:.96em}
+h2{font-weight:400;margin-top:1.6em;break-after:avoid}
+@media(max-width:800px){article{display:block}nav{font-size:14px}h1{font-size:24px}}
+@media print{nav,summary{display:none}body{font-size:10pt;background:white}article{border:1px solid #d5ddd9;grid-template-columns:40% 1fr}main{margin:0;padding:0}header{padding:0;color:#0e3444}.screen span{display:none}h1{font-size:17pt}}
+</style>
+<header><small style="color:#ffd795">南汐站　／　早到二十七分钟</small><h1>奶家恋爱物语　导演分镜台</h1><p>左列为现有素材的代景与构图参考，十字为三分点。右列给出正式镜头、声音和台词范围。补拍按文字执行。</p></header>
+<nav><a href="index.html">进入样片 ↗</a></nav><main></main>
+<script src="story.js"></script><script>
+const {nodes,bg,music,sounds}=STORY,main=document.querySelector('main'),nav=document.querySelector('nav');
+const routes=['全部',...new Set(Object.values(nodes).map(s=>s.route))];
+for(let x of routes){let b=document.createElement('button');b.textContent=x;b.onclick=()=>show(x);nav.insertBefore(b,nav.lastElementChild)}
+const spoken=l=>(l.cond?'〔经 '+l.cond+'〕':'')+(l.who?'<b>'+l.who+'</b>　':'')+l.text;
+function show(r){
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===r));
+ main.innerHTML='';
+ const all=Object.values(nodes);
+ for(const sc of all.filter(s=>r==='全部'||s.route===r).sort((a,b)=>routes.indexOf(a.route)-routes.indexOf(b.route))){
+ let html='<h2>'+sc.id+'　'+sc.title+'</h2>';
+ const shots=[...new Set(sc.lines.map(l=>l.shot.id))];
+ for(const id of shots){
+ const ls=sc.lines.filter(l=>l.shot.id===id),sh=ls[0].shot;
+ html+='<article><figure><div class="screen">'+(bg[sh.pic]?'<img loading="lazy" alt="代景" src="assets/'+bg[sh.pic]+'">':'')+
+ '<svg viewBox="0 0 480 270" fill="none" stroke="#fffbed9c"><rect x="15" y="12" width="450" height="246"/><path d="M154 90h12m-6 -6v12M314 90h12m-6 -6v12M154 180h12m-6 -6v12M314 180h12m-6 -6v12"/></svg><span>'+id+'　·　留 '+sh.d+' 秒</span></div><figcaption>'+sh.time+'　／　'+sc.route+'</figcaption></figure>'+
+ '<section><small>'+music[sh.m]+'　＋　'+sounds[sh.s]+'</small><p><b>画面　</b>'+sh.lens+'</p><p><b>声音　</b>'+sh.sound+'</p><blockquote>'+spoken(ls[0])+(ls.length>1?'<br>→ '+spoken(ls.at(-1)):'')+'</blockquote><details><summary>对白与独白　'+ls.length+' 条</summary>'+ls.map(l=>'<p>'+spoken(l)+'</p>').join('')+'</details></section></article>';
+ }
+ html+=sc.end?'◆ '+sc.end.join('　·　'):sc.next?'→ '+sc.next:sc.options.map(o=>o.text+'　→ '+o.to).join('<br>');
+ main.insertAdjacentHTML('beforeend',html)
+ }
+ scrollTo(0,0)
+}
+show('全部')
+</script></html>
